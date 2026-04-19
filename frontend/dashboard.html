@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Premium Dashboard</title>
+
+<style>
+body {
+  margin:0;
+  font-family:'Segoe UI';
+  display:flex;
+  background:#f4f7fb;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width:220px;
+  height:100vh;
+  background:#ffffff;
+  box-shadow:2px 0 10px rgba(0,0,0,0.1);
+  padding-top:20px;
+}
+
+.sidebar h2 {
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.sidebar a {
+  display:block;
+  padding:15px 20px;
+  color:#333;
+  text-decoration:none;
+  transition:0.3s;
+}
+
+.sidebar a:hover {
+  background:#0077ff;
+  color:white;
+}
+
+/* MAIN */
+.main {
+  flex:1;
+  padding:20px;
+}
+
+/* TOPBAR */
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logout {
+  padding:8px 15px;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(90deg,#0077ff,#00c6ff);
+  color:white;
+  cursor:pointer;
+}
+
+/* CARDS GRID */
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  margin-top:30px;
+}
+
+/* CARD */
+.card {
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+  transition:0.3s;
+}
+
+.card:hover {
+  transform:translateY(-5px);
+}
+
+.icon {
+  font-size:30px;
+  margin-bottom:10px;
+}
+
+/* STATS */
+.stats {
+  display:flex;
+  gap:20px;
+  margin-top:30px;
+}
+
+.stat-box {
+  flex:1;
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>🚨EMS</h2>
+  <a href="dashboard.html">🏠 Dashboard</a>
+  <a href="blood.html">Blood</a>
+  <a href="donor.html">Donor</a>
+  <a href="history.html">History</a>
+  <a href="medical.html">Medical</a>
+  <a href="calamity.html">Calamity</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="topbar">
+  
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-box">
+    <h3 id="donorCount">0</h3>
+    <p>Donors</p>
+  </div>
+  <div class="stat-box">
+    <h3 id="requestCount">0</h3>
+    <p>Requests</p>
+  </div>
+</div>
+
+<!-- ACTION CARDS -->
+<div class="cards">
+
+  <div class="card" onclick="go('blood.html')">
+    <div class="icon"></div>
+    <h3>Blood Request</h3>
+  </div>
+
+  <div class="card" onclick="go('donor.html')">
+    <div class="icon"></div>
+    <h3>Become Donor</h3>
+  </div>
+
+  <div class="card" onclick="go('history.html')">
+    <div class="icon"></div>
+    <h3>View History</h3>
+  </div>
+
+  <div class="card" onclick="go('medical.html')">
+    <div class="icon"></div>
+    <h3>Medical Emergency</h3>
+  </div>
+
+  <div class="card" onclick="go('calamity.html')">
+    <div class="icon"></div>
+    <h3>Calamity Rescue</h3>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(user.role !== "admin") {
+  document.getElementById("adminSection").style.display = "none";
+}
+if(!localStorage.getItem("token")) location="index.html";
+
+function logout(){
+localStorage.removeItem("token");
+location="index.html";
+}
+
+function go(page){
+location = page;
+}
+
+/* FETCH STATS */
+fetch("http://localhost:5000/api/donor/all")
+.then(res=>res.json())
+.then(d=>donorCount.innerText = d.length);
+
+fetch("http://localhost:5000/api/blood/all")
+.then(res=>res.json())
+.then(d=>requestCount.innerText = d.length);
+</script>
+
+</body>
+</html>

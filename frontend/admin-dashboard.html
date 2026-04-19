@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+body {
+  margin:0;
+  font-family:'Segoe UI';
+  background:#f4f7fb;
+}
+
+/* HEADER */
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:white;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header h2 {
+  margin:0;
+}
+
+.logout {
+  padding:8px 20px;
+  border:none;
+  border-radius:20px;
+  background:#ff4d4d;
+  color:white;
+  cursor:pointer;
+}
+
+/* CONTAINER */
+.container {
+  padding:30px;
+}
+
+/* CARD */
+.card {
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  margin-bottom:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+  animation:fadeIn 0.5s ease;
+}
+
+/* GRID */
+.grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+  gap:20px;
+}
+
+/* STATUS */
+.status {
+  padding:5px 10px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.pending { background:#fff3cd; color:#856404; }
+.approved { background:#d4edda; color:#155724; }
+
+/* BUTTON */
+.approve-btn {
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(90deg,#0077ff,#00c6ff);
+  color:white;
+  cursor:pointer;
+  width:100%;
+}
+
+.approve-btn:hover {
+  transform:scale(1.05);
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(20px);}
+  to {opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🚨 Admin Dashboard</h2>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <div class="grid" id="data"></div>
+</div>
+
+<script>
+function logout(){
+  localStorage.removeItem("token");
+  location="index.html";
+}
+
+async function load(){
+  const res = await fetch("http://localhost:5000/api/request/all");
+  const dataRes = await res.json();
+
+  let html = "";
+
+  dataRes.forEach(r => {
+
+    html += `
+    <div class="card">
+      <h3>${r.type?.toUpperCase() || "Unknown"}</h3>
+
+      ${r.bloodGroup ? `<p><b>Blood Group:</b> ${r.bloodGroup}</p>` : ""}
+      ${r.city ? `<p><b>City:</b> ${r.city}</p>` : ""}
+      ${r.hospital ? `<p><b>Hospital:</b> ${r.hospital}</p>` : ""}
+      ${r.location ? `<p><b>Location:</b> ${r.location}</p>` : ""}
+
+      <p>
+        <b>Status:</b>
+        <span class="status ${r.status}">
+          ${r.status}
+        </span>
+      </p>
+
+      ${r.status === "pending" ? 
+        `<button class="approve-btn" onclick="update('${r._id}')">Approve</button>` 
+        : ""
+      }
+    </div>
+    `;
+  });
+
+  document.getElementById("data").innerHTML = html;
+}
+
+async function update(id){
+  await fetch("http://localhost:5000/api/request/update",{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id,status:"approved"})
+  });
+
+  load();
+}
+
+load();
+</script>
+
+</body>
+</html>

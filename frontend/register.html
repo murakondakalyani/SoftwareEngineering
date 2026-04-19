@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<style>
+body {
+  font-family:'Segoe UI';
+  background:linear-gradient(135deg,#e0f7fa,#fce4ec);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.card {
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  width:320px;
+  text-align:center;
+}
+input, select {
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+}
+button {
+  width:100%;
+  padding:10px;
+  background:#0077ff;
+  color:white;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Register</h2>
+
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<select id="role">
+  <option value="user">User</option>
+  <option value="donor">Donor</option>
+</select>
+
+<button onclick="register()">Register</button>
+</div>
+
+<script>
+async function register(){
+  await fetch("http://localhost:5000/api/auth/register",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      name:name.value,
+      email:email.value,
+      password:password.value,
+      role:role.value
+    })
+  });
+
+  alert("Registered");
+  location="index.html";
+}
+</script>
+
+</body>
+</html>
